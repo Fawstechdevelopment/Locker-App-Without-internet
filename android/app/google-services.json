@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "953415918214",
+    "project_id": "locker-fb951",
+    "storage_bucket": "locker-fb951.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:953415918214:android:edce367a2e731ca6872707",
+        "android_client_info": {
+          "package_name": "com.example.locker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBAXfdXVLTWrgmDzs_WBLAYdn-lozBlfKg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
