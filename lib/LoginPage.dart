@@ -14,9 +14,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:locker/HomePage.dart';
 import 'package:locker/SiginUp_Info.dart';
 import 'Loading_Page.dart';
-import 'OtpPage.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:locker/services/network_scope.dart';
+import 'services/user_session.dart';
 
 class Loginpage extends StatefulWidget {
   const Loginpage({super.key});
@@ -140,6 +140,15 @@ class _LoginpageState extends State<Loginpage> {
           ),
         );
       } else {
+        // Persist session for existing user
+        final doc = userQuery.docs.first;
+        final data = doc.data();
+        await UserSession.setLoggedIn(
+          uid: doc.id,
+          name: data['name'],
+          email: data['email'],
+          phone: data['phone'],
+        );
         Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => const Homepage()),
@@ -221,6 +230,14 @@ class _LoginpageState extends State<Loginpage> {
                 msg: "Account created for ${user.displayName}");
           }
         }
+
+        // Persist session using Firebase user info
+        await UserSession.setLoggedIn(
+          uid: user.uid,
+          name: user.displayName,
+          email: user.email,
+          phone: user.phoneNumber,
+        );
 
         Navigator.pop(context); // Remove LoadingPage
         Navigator.pushReplacement(

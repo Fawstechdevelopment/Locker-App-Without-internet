@@ -7,6 +7,7 @@ import 'firebase_options.dart';
 import 'services/hive_locker_service.dart';
 import 'dart:io';
 import 'package:locker/services/network_guard.dart';
+import 'services/user_session.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +21,8 @@ void main() async {
   }
   // Initialize local Hive storage for lockers and seed if empty
   await HiveLockerService.initAndSeed(rows: 4, cols: 5);
+  // Initialize user session storage
+  await UserSession.init();
   // Optionally seed Firestore (mobile only) if you still need cloud sync
   // if (!kIsWeb) {
   //   await FirestoreLockerService().seedLockersIfEmpty(rows: 4, cols: 5);

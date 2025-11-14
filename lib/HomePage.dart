@@ -8,6 +8,10 @@ import 'LocationHistoryPage.dart';
 import 'services/hive_locker_service.dart';
 import 'services/encrypted_wifi_client.dart';
 import 'dart:math' as math;
+import 'package:locker/LoginPage.dart';
+import 'services/user_session.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class Homepage extends StatefulWidget {
   const Homepage({super.key});
@@ -44,6 +48,23 @@ class _HomepageState extends State<Homepage> {
   void initState() {
     super.initState();
     _loadOccupiedLockers();
+  }
+
+  Future<void> _logout() async {
+    print('HomePage: logout initiated');
+    try {
+      await FirebaseAuth.instance.signOut();
+    } catch (_) {}
+    try {
+      await GoogleSignIn().signOut();
+    } catch (_) {}
+    await UserSession.clear();
+    print('HomePage: session cleared, navigating to Loginpage');
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const Loginpage()),
+      (route) => false,
+    );
   }
 
   Future<void> _loadOccupiedLockers() async {
@@ -184,7 +205,7 @@ class _HomepageState extends State<Homepage> {
                         //   ),
                         //   onPressed: () {},
                         ElevatedButton.icon(
-                          onPressed: () {},
+                          onPressed: _logout,
                           icon: const Icon(Icons.logout,
                               color: Color(0xFFB71C1C)),
                           label: const Text('logout',

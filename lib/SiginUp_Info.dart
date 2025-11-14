@@ -9,6 +9,7 @@ import 'package:locker/HomePage.dart';
 import 'Loading_Page.dart'; // Make sure this exists
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:locker/services/network_scope.dart';
+import 'services/user_session.dart';
 
 class SignupInfo extends StatefulWidget {
   final String phonenumber;
@@ -34,13 +35,7 @@ class _SignupInfoState extends State<SignupInfo> {
     'Maharashtra',
     'Delhi'
   ];
-  final List<String> countries = [
-    'India',
-    'USA',
-    'UK',
-    'Canada',
-    'Australia'
-  ];
+  final List<String> countries = ['India', 'USA', 'UK', 'Canada', 'Australia'];
 
   String generateRandomId(int length) {
     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -73,7 +68,9 @@ class _SignupInfoState extends State<SignupInfo> {
     try {
       if (!await hasInternet()) {
         Navigator.pop(context);
-        Fluttertoast.showToast(msg: "No internet connection. Please connect to Wi‑Fi or mobile data.");
+        Fluttertoast.showToast(
+            msg:
+                "No internet connection. Please connect to Wi‑Fi or mobile data.");
         return;
       }
 
@@ -90,6 +87,14 @@ class _SignupInfoState extends State<SignupInfo> {
       if (phoneQuery.docs.isNotEmpty) {
         Navigator.pop(context); // Remove LoadingPage
         Fluttertoast.showToast(msg: "Welcome back! Signing you in.");
+        final doc = phoneQuery.docs.first;
+        final data = doc.data();
+        await UserSession.setLoggedIn(
+          uid: doc.id,
+          name: data['name'],
+          email: data['email'],
+          phone: data['phone'],
+        );
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => const Homepage()),
         );
@@ -106,6 +111,14 @@ class _SignupInfoState extends State<SignupInfo> {
       if (emailQuery.docs.isNotEmpty) {
         Navigator.pop(context); // Remove LoadingPage
         Fluttertoast.showToast(msg: "Welcome back! Signing you in.");
+        final doc = emailQuery.docs.first;
+        final data = doc.data();
+        await UserSession.setLoggedIn(
+          uid: doc.id,
+          name: data['name'],
+          email: data['email'],
+          phone: data['phone'],
+        );
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => const Homepage()),
         );
@@ -130,6 +143,12 @@ class _SignupInfoState extends State<SignupInfo> {
       await FirebaseFirestore.instance.collection('Users').doc(docId).set(data);
       Navigator.pop(context); // Remove LoadingPage
       Fluttertoast.showToast(msg: "Account created successfully!");
+      await UserSession.setLoggedIn(
+        uid: docId,
+        name: username,
+        email: email,
+        phone: phone,
+      );
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const Homepage()),
       );
@@ -147,151 +166,162 @@ class _SignupInfoState extends State<SignupInfo> {
     return NetworkAccessScope(
       externalAllowed: true,
       child: Scaffold(
-      resizeToAvoidBottomInset: true,
-      body: SingleChildScrollView(
-        child: SizedBox(
-          height: screenHeight,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Top section
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: double.infinity,
-                    height: screenHeight * 0.35,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment(0.5, 1),
-                        end: Alignment(0.5, 0),
-                        colors: [
-                          Color(0xFF1E88E5),
-                          Color(0xFF1565C0),
-                          Color(0xFF0D47A1),
+        resizeToAvoidBottomInset: true,
+        body: SingleChildScrollView(
+          child: SizedBox(
+            height: screenHeight,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // Top section
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      height: screenHeight * 0.35,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment(0.5, 1),
+                          end: Alignment(0.5, 0),
+                          colors: [
+                            Color(0xFF1E88E5),
+                            Color(0xFF1565C0),
+                            Color(0xFF0D47A1),
+                          ],
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(height: screenHeight * 0.05),
+                          Center(
+                            child: SizedBox(
+                              width: screenWidth * 0.18,
+                              height: screenHeight * 0.05,
+                              child:
+                                  Image.asset('assets/images/YellowLogo.png'),
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(
+                                left: screenWidth * 0.08,
+                                top: screenHeight * 0.18),
+                            child: const Text(
+                              'LOGIN/SIGNUP',
+                              style: TextStyle(
+                                  color: Color(0xFFD2D2D2), fontSize: 14),
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(left: screenWidth * 0.08),
+                            child: const Text(
+                              'Personal Info',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(height: screenHeight * 0.05),
-                        Center(
-                          child: SizedBox(
-                            width: screenWidth * 0.18,
-                            height: screenHeight * 0.05,
-                            child: Image.asset('assets/images/YellowLogo.png'),
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.only(
-                              left: screenWidth * 0.08,
-                              top: screenHeight * 0.18),
-                          child: const Text(
-                            'LOGIN/SIGNUP',
-                            style: TextStyle(
-                                color: Color(0xFFD2D2D2), fontSize: 14),
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.only(left: screenWidth * 0.08),
-                          child: const Text(
-                            'Personal Info',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.03),
+                    SizedBox(height: screenHeight * 0.03),
 
-                  // Form Fields
-                  Form(
-                    key: _formKey,
-                    child: Column(
-                      children: [
-                        _buildTextField(screenWidth, 'Full Name', _nameController,
-                            validator: (val) {
-                              if (val == null || val.trim().isEmpty) return "Enter your name";
-                              return null;
-                            }),
-                        SizedBox(height: screenHeight * 0.02),
-
-                        _buildTextField(screenWidth, 'Email', _emailController,
-                            validator: (val) {
-                              if (val == null || val.trim().isEmpty) return "Enter your email";
-                              bool emailValid = RegExp(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,4}$")
-                                  .hasMatch(val.trim());
-                              if (!emailValid) return "Enter valid email";
-                              return null;
-                            }),
-                        SizedBox(height: screenHeight * 0.02),
-
-                        _buildTextField(screenWidth, 'City', _cityController,
-                            validator: (val) {
-                              if (val == null || val.trim().isEmpty) return "Enter your city";
-                              return null;
-                            }),
-                        SizedBox(height: screenHeight * 0.02),
-
-                        _buildDropdown(screenWidth, 'State', states, selectedState,
-                                (value) {
-                              setState(() {
-                                selectedState = value;
-                              });
-                            }, validator: (val) {
-                              if (val == null || val.isEmpty) return "Select state";
-                              return null;
-                            }),
-                        SizedBox(height: screenHeight * 0.02),
-
-                        _buildDropdown(screenWidth, 'Country', countries,
-                            selectedCountry, (value) {
-                              setState(() {
-                                selectedCountry = value;
-                              });
-                            }, validator: (val) {
-                              if (val == null || val.isEmpty) return "Select country";
-                              return null;
-                            }),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-
-              // Bottom/button
-              Padding(
-                padding: EdgeInsets.only(
-                    left: screenWidth * 0.08, bottom: screenHeight * 0.05),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: GestureDetector(
-                    onTap: _onContinue,
-                    child: Container(
-                      width: screenWidth * 0.5,
-                      height: screenHeight * 0.06,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1565C0),
-                        borderRadius: BorderRadius.circular(6),
+                    // Form Fields
+                    Form(
+                      key: _formKey,
+                      child: Column(
+                        children: [
+                          _buildTextField(
+                              screenWidth, 'Full Name', _nameController,
+                              validator: (val) {
+                            if (val == null || val.trim().isEmpty) {
+                              return "Enter your name";
+                            }
+                            return null;
+                          }),
+                          SizedBox(height: screenHeight * 0.02),
+                          _buildTextField(
+                              screenWidth, 'Email', _emailController,
+                              validator: (val) {
+                            if (val == null || val.trim().isEmpty) {
+                              return "Enter your email";
+                            }
+                            bool emailValid = RegExp(
+                                    r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,4}$")
+                                .hasMatch(val.trim());
+                            if (!emailValid) return "Enter valid email";
+                            return null;
+                          }),
+                          SizedBox(height: screenHeight * 0.02),
+                          _buildTextField(screenWidth, 'City', _cityController,
+                              validator: (val) {
+                            if (val == null || val.trim().isEmpty) {
+                              return "Enter your city";
+                            }
+                            return null;
+                          }),
+                          SizedBox(height: screenHeight * 0.02),
+                          _buildDropdown(
+                              screenWidth, 'State', states, selectedState,
+                              (value) {
+                            setState(() {
+                              selectedState = value;
+                            });
+                          }, validator: (val) {
+                            if (val == null || val.isEmpty) {
+                              return "Select state";
+                            }
+                            return null;
+                          }),
+                          SizedBox(height: screenHeight * 0.02),
+                          _buildDropdown(screenWidth, 'Country', countries,
+                              selectedCountry, (value) {
+                            setState(() {
+                              selectedCountry = value;
+                            });
+                          }, validator: (val) {
+                            if (val == null || val.isEmpty) {
+                              return "Select country";
+                            }
+                            return null;
+                          }),
+                        ],
                       ),
-                      child: const Center(
-                        child: Text(
-                          'Agree & Continue →',
-                          style: TextStyle(color: Colors.white),
+                    ),
+                  ],
+                ),
+
+                // Bottom/button
+                Padding(
+                  padding: EdgeInsets.only(
+                      left: screenWidth * 0.08, bottom: screenHeight * 0.05),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: GestureDetector(
+                      onTap: _onContinue,
+                      child: Container(
+                        width: screenWidth * 0.5,
+                        height: screenHeight * 0.06,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1565C0),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Center(
+                          child: Text(
+                            'Agree & Continue →',
+                            style: TextStyle(color: Colors.white),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

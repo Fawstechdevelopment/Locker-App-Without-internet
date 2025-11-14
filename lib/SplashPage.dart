@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 
 import 'package:locker/LoginPage.dart';
+import 'package:locker/HomePage.dart';
+import 'services/user_session.dart';
 
 class Splashpage extends StatefulWidget {
   final Widget? next;
   final Duration delay;
-  const Splashpage({super.key, this.next, this.delay = const Duration(seconds: 3)});
+  const Splashpage(
+      {super.key, this.next, this.delay = const Duration(seconds: 3)});
 
   @override
   State<Splashpage> createState() => _SplashpageState();
@@ -20,9 +23,13 @@ class _SplashpageState extends State<Splashpage> {
     super.initState();
 
     // Navigate after delay
-    Future.delayed(widget.delay, () {
-      final target = widget.next ?? const Loginpage();
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => target));
+    Future.delayed(widget.delay, () async {
+      final loggedIn = await UserSession.isLoggedIn();
+      print('SplashPage: isLoggedIn = $loggedIn');
+      final target = widget.next ?? (loggedIn ? const Homepage() : const Loginpage());
+      print('SplashPage: routing to ${loggedIn ? 'Homepage' : 'Loginpage'}');
+      Navigator.of(context)
+          .pushReplacement(MaterialPageRoute(builder: (_) => target));
     });
   }
 
@@ -43,7 +50,7 @@ class _SplashpageState extends State<Splashpage> {
         ),
         child: Center(
           child: SizedBox(
-            width: w * 0.25,  // ✅ Responsive size
+            width: w * 0.25, // ✅ Responsive size
             height: w * 0.25,
             child: Image.asset('assets/images/Logo.png'),
           ),

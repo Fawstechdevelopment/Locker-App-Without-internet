@@ -46,7 +46,7 @@ class _LockerpageState extends State<Lockerpage>
   Timer? _countdownTimer;
   Duration _remaining = const Duration(seconds: 15);
   final Duration _unlockDuration = const Duration(seconds: 15);
-  bool _doorIsClosed = true;
+  final bool _doorIsClosed = true;
   DateTime? _unlockStartedAt;
   bool _paymentRequired = false;
 
@@ -576,8 +576,8 @@ class _LockerpageState extends State<Lockerpage>
                   SizedBox(height: verticalGap * 0.5),
                   InkWell(
                     onTap: () {
-                      if (selectedLockerNo != null && selectedStatus.isNotEmpty) {
-                        _showSelectedStatusModal(selectedLockerNo!, selectedStatus);
+                      if (selectedStatus.isNotEmpty) {
+                        _showSelectedStatusModal(selectedLockerNo, selectedStatus);
                       }
                     },
                     child: Container(
